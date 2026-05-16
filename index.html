@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>CA Matcher · TradeZero Canada</title>
+<title>Corporate Actions Matcher · TradeZero Canada</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,16 +17,15 @@
     --text: #e6e9ef;
     --text-dim: #8a93a3;
     --text-faint: #5a6372;
-    --accent: #00dc82;
-    --accent-dim: #003d25;
+    --accent: #3ddc84;
+    --accent-bright: #5aff9e;
+    --accent-dim: #0f2a1b;
     --green: #3ddc84;
     --green-dim: #0f2a1b;
     --red: #ff4d5e;
     --red-dim: #2d0f13;
-    --blue: #4aa8ff;
-    --blue-dim: #0e2236;
+    --amber: #ffb600;
     --violet: #b07cff;
-    --violet-dim: #1f1530;
     --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     --sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
   }
@@ -42,46 +41,44 @@
   }
   body {
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,220,130,0.07), transparent),
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(61,220,132,0.07), transparent),
       linear-gradient(180deg, #0a0e14 0%, #070a0f 100%);
   }
   .header {
     border-bottom: 1px solid var(--border);
-    padding: 18px 32px;
+    padding: 14px 32px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(10,14,20,0.7);
-    backdrop-filter: blur(8px);
+    background: rgba(10,14,20,0.78);
+    backdrop-filter: blur(10px);
     position: sticky;
     top: 0;
     z-index: 10;
   }
-  .brand {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo-wrap {
+    width: 36px; height: 36px;
+    border-radius: 7px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--border), 0 0 24px -4px rgba(61,220,132,0.35);
+    flex-shrink: 0;
   }
-  .brand-mark {
-    font-family: var(--mono);
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    color: var(--accent);
-    padding: 3px 8px;
-    border: 1px solid var(--accent);
-    border-radius: 2px;
-  }
+  .logo-wrap img { width: 100%; height: 100%; display: block; }
+  .brand-text { display: flex; flex-direction: column; gap: 2px; }
   .brand-title {
     font-weight: 700;
-    font-size: 16px;
+    font-size: 15px;
     letter-spacing: -0.01em;
+    line-height: 1.1;
   }
+  .brand-title .dot { color: var(--accent); }
   .brand-sub {
     color: var(--text-faint);
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.05em;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   .status-bar {
     display: flex;
@@ -98,23 +95,18 @@
     margin-right: 6px;
     vertical-align: middle;
   }
-  .status-dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .status-dot.on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  @media (max-width: 700px) { .status-bar { display: none; } }
 
   .layout {
     display: grid;
     grid-template-columns: minmax(380px, 1fr) minmax(0, 2fr);
     gap: 1px;
     background: var(--border);
-    min-height: calc(100vh - 61px);
+    min-height: calc(100vh - 65px);
   }
-  @media (max-width: 900px) {
-    .layout { grid-template-columns: 1fr; }
-  }
-  .panel {
-    background: var(--bg);
-    padding: 24px 32px;
-    overflow-y: auto;
-  }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .panel { background: var(--bg); padding: 24px 32px; overflow-y: auto; }
   .panel-header {
     display: flex;
     align-items: center;
@@ -130,12 +122,8 @@
     color: var(--text-dim);
     font-weight: 500;
   }
-  .panel-title .num {
-    color: var(--accent);
-    margin-right: 8px;
-  }
+  .panel-title .num { color: var(--accent); margin-right: 8px; }
 
-  /* Inputs */
   .input-group { margin-bottom: 18px; }
   .label {
     display: block;
@@ -164,16 +152,15 @@
     color: var(--text);
   }
   .file-drop.loaded {
-    border-color: var(--green);
+    border-color: var(--accent);
     border-style: solid;
-    background: var(--green-dim);
-    color: var(--green);
+    background: var(--accent-dim);
+    color: var(--accent);
   }
   .file-drop input { display: none; }
 
-  .textarea {
+  .textarea, .text-input {
     width: 100%;
-    min-height: 260px;
     background: var(--bg-elev);
     border: 1px solid var(--border);
     border-radius: 4px;
@@ -182,18 +169,19 @@
     font-family: var(--mono);
     font-size: 12px;
     line-height: 1.55;
-    resize: vertical;
     transition: border-color 0.15s;
   }
-  .textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
-  .textarea::placeholder { color: var(--text-faint); }
+  .textarea { min-height: 240px; resize: vertical; }
+  .text-input { padding: 9px 12px; }
+  .textarea:focus, .text-input:focus { outline: none; border-color: var(--accent); }
+  .textarea::placeholder, .text-input::placeholder { color: var(--text-faint); }
 
-  .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
   .btn {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     padding: 11px 16px;
     border: 1px solid var(--border-strong);
     background: var(--bg-elev);
@@ -214,10 +202,9 @@
     border-color: var(--accent);
     font-weight: 700;
   }
-  .btn.primary:hover { background: #00f090; border-color: #00f090; }
+  .btn.primary:hover { background: var(--accent-bright); border-color: var(--accent-bright); }
   .btn.ghost { background: transparent; }
 
-  /* Results */
   .summary-strip {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -228,10 +215,8 @@
     margin-bottom: 24px;
     overflow: hidden;
   }
-  .summary-cell {
-    background: var(--bg-elev);
-    padding: 14px 16px;
-  }
+  @media (max-width: 700px) { .summary-strip { grid-template-columns: repeat(2, 1fr); } }
+  .summary-cell { background: var(--bg-elev); padding: 14px 16px; }
   .summary-cell .k {
     font-family: var(--mono);
     font-size: 9px;
@@ -247,7 +232,8 @@
     letter-spacing: -0.02em;
   }
   .summary-cell.hit .v { color: var(--accent); }
-  .summary-cell.clean .v { color: var(--green); }
+  .summary-cell.severe .v { color: var(--red); }
+  .summary-cell.clean .v { color: var(--accent); }
 
   .action-block {
     margin-bottom: 22px;
@@ -258,10 +244,12 @@
   }
   .action-block.match {
     border-color: var(--accent);
-    box-shadow: 0 0 0 1px rgba(255,182,0,0.2), 0 6px 24px -8px rgba(255,182,0,0.15);
+    box-shadow: 0 0 0 1px rgba(61,220,132,0.22), 0 6px 24px -8px rgba(61,220,132,0.18);
   }
-  .action-block.match.severe { border-color: var(--red); box-shadow: 0 0 0 1px rgba(255,77,94,0.25), 0 6px 24px -8px rgba(255,77,94,0.2); }
-
+  .action-block.match.severe {
+    border-color: var(--red);
+    box-shadow: 0 0 0 1px rgba(255,77,94,0.25), 0 6px 24px -8px rgba(255,77,94,0.2);
+  }
   .action-head {
     display: flex;
     align-items: center;
@@ -286,9 +274,9 @@
   }
   .tag-reverse { background: var(--red); }
   .tag-delist  { background: var(--red); }
-  .tag-symchg  { background: var(--accent); }
+  .tag-symchg  { background: var(--amber); }
   .tag-spin    { background: var(--violet); }
-  .tag-listing { background: var(--green); }
+  .tag-listing { background: var(--accent); }
 
   .pill {
     font-family: var(--mono);
@@ -299,11 +287,10 @@
     text-transform: uppercase;
     font-weight: 600;
   }
-  .pill.clean { background: var(--green-dim); color: var(--green); }
+  .pill.clean { background: var(--accent-dim); color: var(--accent); }
   .pill.hit { background: var(--accent-dim); color: var(--accent); }
   .pill.severe { background: var(--red-dim); color: var(--red); }
 
-  /* Sub-tables inside action blocks */
   .ca-rows { padding: 0; }
   .ca-row {
     padding: 10px 16px;
@@ -311,20 +298,16 @@
     font-family: var(--mono);
     font-size: 12px;
     display: grid;
-    grid-template-columns: 110px 1fr auto;
+    grid-template-columns: 120px 1fr auto;
     gap: 14px;
     align-items: center;
   }
   .ca-row:last-child { border-bottom: none; }
   .ca-row.clean { color: var(--text-dim); }
-  .ca-row .sym {
-    font-weight: 700;
-    color: var(--text);
-    letter-spacing: 0.04em;
-  }
+  .ca-row .sym { font-weight: 700; color: var(--text); letter-spacing: 0.04em; }
   .ca-row .sym.matched { color: var(--accent); }
   .ca-row .sym.severe  { color: var(--red); }
-  .ca-row .detail { color: var(--text-dim); font-size: 11px; }
+  .ca-row .detail { color: var(--text-dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
   .ca-row .status { text-align: right; }
 
   .positions-table {
@@ -353,7 +336,7 @@
   }
   .positions-table tr:last-child td { border-bottom: none; }
   .positions-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .side-long { color: var(--green); }
+  .side-long { color: var(--accent); }
   .side-short { color: var(--red); }
 
   .empty-state {
@@ -371,7 +354,6 @@
     color: var(--text);
     margin-bottom: 10px;
   }
-  .empty-state .big.green { color: var(--green); }
 
   .footnote {
     margin-top: 22px;
@@ -385,17 +367,104 @@
     line-height: 1.6;
   }
   .footnote strong { color: var(--text); }
+  .footnote.severe { border-left-color: var(--red); }
+
+  /* Email draft card */
+  .draft-card {
+    margin-top: 24px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg-elev);
+    box-shadow: 0 0 0 1px rgba(61,220,132,0.15), 0 10px 30px -10px rgba(61,220,132,0.15);
+  }
+  .draft-head {
+    padding: 12px 18px;
+    background: linear-gradient(90deg, rgba(61,220,132,0.09), rgba(61,220,132,0.02));
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .draft-head h3 {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .draft-head h3::before { content: '✉'; margin-right: 10px; font-size: 14px; }
+  .draft-meta {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    gap: 6px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--bg);
+  }
+  .draft-meta .mk {
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 10px;
+  }
+  .draft-meta .mv { color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+  .draft-body {
+    padding: 18px;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 140px;
+  }
+  .draft-body .bullet {
+    display: inline-block;
+    padding: 3px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  .draft-body .bullet .sym { color: var(--accent); font-weight: 700; }
+  .draft-body .bullet.severe { border-color: rgba(255,77,94,0.4); }
+  .draft-body .bullet.severe .sym { color: var(--red); }
+  .draft-body .bullet.info { border-color: rgba(255,182,0,0.4); }
+  .draft-body .bullet.info .sym { color: var(--amber); }
+  .draft-actions {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    background: var(--bg);
+    flex-wrap: wrap;
+  }
+
+  .settings-panel {
+    margin-top: 18px;
+    padding: 14px 16px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .settings-panel .label { margin-bottom: 6px; }
+  .settings-panel .hint { font-size: 10px; color: var(--text-faint); font-family: var(--mono); margin-top: 8px; }
 
   .toast {
     position: fixed;
     bottom: 24px; right: 24px;
     padding: 12px 18px;
     background: var(--bg-elev-2);
-    border: 1px solid var(--green);
+    border: 1px solid var(--accent);
     border-radius: 4px;
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--green);
+    color: var(--accent);
     transform: translateY(20px);
     opacity: 0;
     transition: all 0.2s;
@@ -404,13 +473,7 @@
   }
   .toast.show { transform: translateY(0); opacity: 1; }
 
-  .hint {
-    font-size: 11px;
-    color: var(--text-faint);
-    font-family: var(--mono);
-    margin-top: 6px;
-    line-height: 1.5;
-  }
+  .hint { font-size: 11px; color: var(--text-faint); font-family: var(--mono); margin-top: 6px; line-height: 1.5; }
 
   .divider-label {
     display: flex;
@@ -423,22 +486,18 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
   }
-  .divider-label::before, .divider-label::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
+  .divider-label::before, .divider-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 </style>
 </head>
 <body>
 
 <header class="header">
   <div class="brand">
-    <img src="data:image/jpeg;base64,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" alt="TradeZero" style="height:32px; width:32px; border-radius:6px; object-fit:cover; margin-right:4px;" />
-    <span class="brand-mark" style="border-color:var(--accent); color:var(--accent);">TZ·OPS</span>
-    <span class="brand-title">Corporate Actions Matcher</span>
-    <span class="brand-sub" id="todayDate">—</span>
+    <div class="logo-wrap"><img id="tzLogo" alt="TradeZero" /></div>
+    <div class="brand-text">
+      <div class="brand-title">TradeZero Canada <span class="dot">·</span> Corporate Actions</div>
+      <div class="brand-sub" id="todayDate">—</div>
+    </div>
   </div>
   <div class="status-bar">
     <span><span class="status-dot" id="posDot"></span><span id="posStatus">No positions loaded</span></span>
@@ -448,11 +507,8 @@
 
 <div class="layout">
 
-  <!-- LEFT: INPUTS -->
   <section class="panel">
-    <div class="panel-header">
-      <span class="panel-title"><span class="num">01</span>INPUT</span>
-    </div>
+    <div class="panel-header"><span class="panel-title"><span class="num">01</span>INPUT</span></div>
 
     <div class="input-group">
       <label class="label">Positions File (CSV)</label>
@@ -467,8 +523,8 @@
 
     <div class="input-group">
       <label class="label">Corporate Actions Email</label>
-      <textarea class="textarea" id="emailInput" placeholder="Paste the entire corporate actions email here — subject line, tables, all of it. The parser handles both the HTML table format and plain-text copy from Outlook."></textarea>
-      <div class="hint">Parses Symbol Change, Spin Off, Reverse Split, Listing, and Delisting sections.</div>
+      <textarea class="textarea" id="emailInput" placeholder="Paste the entire corporate actions email body here — subject line, tables, all of it. The parser handles both the HTML table format and plain-text copy from Outlook."></textarea>
+      <div class="hint">Parses Symbol Change, Spin Off, Reverse Split, Forward Split, Listing, and Delisting sections.</div>
     </div>
 
     <div class="btn-row">
@@ -476,18 +532,22 @@
       <button class="btn ghost" id="clearBtn">Clear</button>
     </div>
 
+    <div class="settings-panel">
+      <label class="label">Sender sign-off</label>
+      <div class="two-col">
+        <input class="text-input" id="senderName" placeholder="Your name" value="Jay" />
+        <input class="text-input" id="senderRole" placeholder="Team / region" value="TradeZero Canada" />
+      </div>
+      <div class="hint">Used in the auto-drafted reply email.</div>
+    </div>
+
     <div class="footnote">
-      <strong>Workflow:</strong> Load today's Positions.csv once. When the 4:15 PM email arrives, paste it in and hit <em>Match</em>. Affected positions are flagged by action type. Copy the summary to send back to the team.
+      <strong>Workflow:</strong> Load today's Positions.csv once. When the 4:15 PM email arrives, paste it in and hit <em>Match</em>. A ready-to-send reply is drafted automatically — copy it or open directly in Mail.
     </div>
   </section>
 
-  <!-- RIGHT: RESULTS -->
   <section class="panel">
-    <div class="panel-header">
-      <span class="panel-title"><span class="num">02</span>RESULTS</span>
-      <button class="btn ghost" id="copyBtn" style="display:none; flex: 0 0 auto; padding: 6px 14px; font-size: 10px;">Copy summary</button>
-      <button class="btn primary" id="draftEmailBtn" style="display:none; flex: 0 0 auto; padding: 6px 14px; font-size: 10px;">✉ Draft Email</button>
-    </div>
+    <div class="panel-header"><span class="panel-title"><span class="num">02</span>RESULTS</span></div>
     <div id="results">
       <div class="empty-state">
         <div class="big">Awaiting input</div>
@@ -497,166 +557,36 @@
   </section>
 </div>
 
-
-<!-- EMAIL DRAFT MODAL -->
-<style>
-  .modal-overlay {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.7);
-    backdrop-filter: blur(4px);
-    z-index: 50;
-    align-items: center;
-    justify-content: center;
-  }
-  .modal-overlay.open { display: flex; }
-  .modal {
-    background: var(--bg-elev);
-    border: 1px solid var(--border-strong);
-    border-top: 3px solid var(--accent);
-    border-radius: 6px;
-    width: min(640px, 92vw);
-    max-height: 85vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-elev-2);
-  }
-  .modal-header h2 {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--text);
-  }
-  .modal-close {
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    font-size: 20px;
-    cursor: pointer;
-    line-height: 1;
-    padding: 0 4px;
-  }
-  .modal-close:hover { color: var(--text); }
-  .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
-  .email-field { margin-bottom: 14px; }
-  .email-field label {
-    display: block;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    color: var(--text-faint);
-    text-transform: uppercase;
-    margin-bottom: 5px;
-  }
-  .email-field input, .email-field textarea {
-    width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    padding: 9px 12px;
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 12px;
-    line-height: 1.55;
-    transition: border-color 0.15s;
-  }
-  .email-field input:focus, .email-field textarea:focus {
-    outline: none; border-color: var(--accent);
-  }
-  .email-field textarea { min-height: 220px; resize: vertical; }
-  .modal-footer {
-    padding: 12px 20px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-    background: var(--bg-elev-2);
-  }
-  .sender-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-</style>
-
-<div class="modal-overlay" id="emailModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h2>✉ Draft Notification Email</h2>
-      <button class="modal-close" id="modalClose">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="email-field">
-        <label>To</label>
-        <input type="text" id="emailTo" placeholder="team@tradezero.com" />
-      </div>
-      <div class="email-field">
-        <label>Subject</label>
-        <input type="text" id="emailSubject" />
-      </div>
-      <div class="email-field">
-        <label>Body</label>
-        <textarea id="emailBody"></textarea>
-      </div>
-      <div class="sender-row">
-        <div class="email-field">
-          <label>Sign-off name</label>
-          <input type="text" id="senderName" placeholder="Jay" value="Jay" />
-        </div>
-        <div class="email-field">
-          <label>Signature line (optional)</label>
-          <input type="text" id="senderSig" placeholder="Operations · TradeZero Canada" />
-        </div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn ghost" id="modalClose2">Cancel</button>
-      <button class="btn ghost" id="regenerateBtn" style="padding:8px 16px;">↺ Regenerate</button>
-      <button class="btn primary" id="copyEmailBtn" style="padding:8px 16px;">Copy Email</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast">Copied to clipboard</div>
 
 <script>
-// ─────────────────────────────────────────────────────────────
-// STATE
-// ─────────────────────────────────────────────────────────────
-let positions = [];  // parsed CSV rows
-let positionsBySymbol = new Map(); // symbol (upper) → array of positions
+const LOGO_B64 = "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";
+document.getElementById('tzLogo').src = "data:image/jpeg;base64," + LOGO_B64;
 
-const ACTION_ORDER = ['Reverse Split', 'Delisting', 'Symbol Change', 'Spin Off', 'Listing'];
+let positions = [];
+let positionsBySymbol = new Map();
+
+const ACTION_ORDER = ['Reverse Split', 'Forward Split', 'Delisting', 'Symbol Change', 'Spin Off', 'Listing'];
 const ACTION_META = {
-  'Reverse Split':  { tagClass: 'tag-reverse', severe: true,  desc: 'All orders cancelled on effective date' },
-  'Delisting':      { tagClass: 'tag-delist',  severe: true,  desc: 'All orders cancelled on effective date' },
-  'Symbol Change':  { tagClass: 'tag-symchg',  severe: false, desc: 'All orders cancelled on effective date' },
-  'Spin Off':       { tagClass: 'tag-spin',    severe: false, desc: 'Spun-off company shares issued' },
-  'Listing':        { tagClass: 'tag-listing', severe: false, desc: 'New listing — informational only' },
+  'Reverse Split':  { tagClass: 'tag-reverse', severe: true  },
+  'Forward Split':  { tagClass: 'tag-symchg',  severe: false },
+  'Delisting':      { tagClass: 'tag-delist',  severe: true  },
+  'Symbol Change':  { tagClass: 'tag-symchg',  severe: false },
+  'Spin Off':       { tagClass: 'tag-spin',    severe: false },
+  'Listing':        { tagClass: 'tag-listing', severe: false },
 };
 
-// ─────────────────────────────────────────────────────────────
-// DATE
-// ─────────────────────────────────────────────────────────────
 function setTodayDate() {
   const d = new Date();
   const opts = { year: 'numeric', month: 'short', day: '2-digit' };
   document.getElementById('todayDate').textContent = d.toLocaleDateString('en-US', opts).toUpperCase();
 }
+function emailDateTag() {
+  const d = new Date();
+  return `${d.getMonth()+1}.${d.getDate()}.${d.getFullYear()}`;
+}
 setTodayDate();
 
-// ─────────────────────────────────────────────────────────────
-// CSV PARSER (handles quoted fields with commas)
-// ─────────────────────────────────────────────────────────────
 function parseCSV(text) {
   const rows = [];
   let i = 0, field = '', row = [], inQuotes = false;
@@ -688,9 +618,6 @@ function parseCSV(text) {
   });
 }
 
-// ─────────────────────────────────────────────────────────────
-// FILE HANDLING
-// ─────────────────────────────────────────────────────────────
 const fileDrop  = document.getElementById('fileDrop');
 const fileInput = document.getElementById('fileInput');
 const fileLabel = document.getElementById('fileLabel');
@@ -719,59 +646,54 @@ function loadPositionsFile(file) {
   };
   reader.readAsText(file);
 }
-
-fileInput.addEventListener('change', e => {
-  if (e.target.files[0]) loadPositionsFile(e.target.files[0]);
-});
+fileInput.addEventListener('change', e => { if (e.target.files[0]) loadPositionsFile(e.target.files[0]); });
 ['dragenter','dragover'].forEach(ev => fileDrop.addEventListener(ev, e => {
   e.preventDefault(); fileDrop.classList.add('drag');
 }));
 ['dragleave','drop'].forEach(ev => fileDrop.addEventListener(ev, e => {
   e.preventDefault(); fileDrop.classList.remove('drag');
 }));
-fileDrop.addEventListener('drop', e => {
-  const f = e.dataTransfer.files[0];
-  if (f) loadPositionsFile(f);
-});
+fileDrop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadPositionsFile(f); });
 
-// ─────────────────────────────────────────────────────────────
-// EMAIL PARSER
-// The email has section headers (Symbol Change / Spin Off / Reverse Split /
-// Listing / Delisting) followed by rows. Works for both:
-//   - HTML table pasted from Outlook (we strip tags)
-//   - Plain-text copy (tab/space separated)
-// ─────────────────────────────────────────────────────────────
 function parseEmail(raw) {
   if (!raw || !raw.trim()) return [];
-
   let text = raw;
   if (/<[a-z][\s\S]*>/i.test(text)) {
     text = text
-      .replace(/<\/tr>/gi, '\n')
-      .replace(/<\/t[hd]>/gi, '\t')
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<[^>]+>/g, '')
-      .replace(/&nbsp;/g, ' ')
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>');
+      .replace(/<\/tr>/gi, '\n').replace(/<\/t[hd]>/gi, '\t')
+      .replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   }
-
   const rawLines = text.split(/\r?\n/);
-
   const SECTION_CANONICAL = {
-    'symbol change':  'Symbol Change',
-    'spin off':       'Spin Off',
-    'spinoff':        'Spin Off',
-    'reverse split':  'Reverse Split',
-    'listing':        'Listing',
-    'delisting':      'Delisting',
+    'symbol change':   'Symbol Change',
+    'symbol changes':  'Symbol Change',
+    'spin off':        'Spin Off',
+    'spinoff':         'Spin Off',
+    'spin offs':       'Spin Off',
+    'spinoffs':        'Spin Off',
+    'reverse split':   'Reverse Split',
+    'reverse splits':  'Reverse Split',
+    'reverse stock split':  'Reverse Split',
+    'reverse stock splits': 'Reverse Split',
+    'forward split':   'Forward Split',
+    'forward splits':  'Forward Split',
+    'forward stock split':  'Forward Split',
+    'forward stock splits': 'Forward Split',
+    'stock split':     'Forward Split',
+    'stock splits':    'Forward Split',
+    'split':           'Forward Split',
+    'splits':          'Forward Split',
+    'listing':         'Listing',
+    'listings':        'Listing',
+    'delisting':       'Delisting',
+    'delistings':      'Delisting',
   };
   const HEADER_WORDS = new Set([
     'old symbol', 'new symbol', 'action', 'terms', 'symbol',
     'spun-off company ticker', 'exchange', 'name', 'reason'
   ]);
-
   function splitRow(line) {
     if (line.includes('\t')) return line.split(/\t+/).map(c => c.trim()).filter(Boolean);
     if (/\s{2,}/.test(line)) return line.split(/\s{2,}/).map(c => c.trim()).filter(Boolean);
@@ -787,88 +709,99 @@ function parseEmail(raw) {
     }
     return null;
   }
-
   const items = [];
   let currentSection = null;
-
   for (let line of rawLines) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     const lower = trimmed.toLowerCase();
-
     if (lower.startsWith('caution:')) continue;
     if (lower.startsWith('symbol changes &')) continue;
+    if (lower.startsWith('symbol changes -')) continue;
+    if (lower.startsWith('symbol changes –')) continue;
     if (lower.startsWith('exchange changes')) continue;
     if (lower.startsWith('delisted -')) continue;
-    if (lower.startsWith('forward splits')) continue;
+    if (lower.startsWith('delisted –')) continue;
+    if (lower.startsWith('forward splits -')) continue;
+    if (lower.startsWith('forward splits –')) continue;
+    if (lower.startsWith('reverse splits -')) continue;
+    if (lower.startsWith('reverse splits –')) continue;
+    if (lower.startsWith('symbol change -')) continue;
+    if (lower.startsWith('symbol change –')) continue;
+    if (lower.startsWith('reverse split -')) continue;
+    if (lower.startsWith('reverse split –')) continue;
     if (lower.includes('corporate action')) continue;
-
     const cells = splitRow(line);
     if (cells.length === 0) continue;
-
     const sec = detectSection(cells);
     if (sec) { currentSection = sec; continue; }
-
     if (!currentSection) continue;
-
     if (cells.every(c => HEADER_WORDS.has(c.toLowerCase()))) continue;
-
     const first = cells[0];
     if (!/^[A-Z][A-Z0-9\-\.]{0,10}$/i.test(first)) continue;
     if (HEADER_WORDS.has(first.toLowerCase())) continue;
-
-    const item = {
-      section: currentSection,
-      symbol: first.toUpperCase(),
-      cells: cells.slice(1),
-    };
-
+    const item = { section: currentSection, symbol: first.toUpperCase(), cells: cells.slice(1) };
     if (currentSection === 'Symbol Change') {
       item.newSymbol = cells[1] || '';
       item.action    = cells[cells.length - 1] || '';
       item.detail    = `→ ${item.newSymbol}${item.action && item.action !== item.newSymbol ? ' · ' + item.action : ''}`;
+      item.brief     = `${item.symbol} → ${item.newSymbol}`;
     } else if (currentSection === 'Spin Off') {
       item.terms    = cells[1] || '';
       item.spunOff  = cells[2] || '';
       item.detail   = `Terms: ${item.terms}${item.spunOff ? ' · Spun-off: ' + item.spunOff : ''}`;
+      item.brief    = `${item.symbol}  ${item.terms}${item.spunOff ? ' (Spun-off: ' + item.spunOff + ')' : ''}`;
     } else if (currentSection === 'Reverse Split') {
       item.terms   = cells[1] || '';
       item.action  = cells[cells.length - 1] || '';
       item.detail  = `Ratio: ${item.terms}${item.action && item.action !== item.terms ? ' · ' + item.action : ''}`;
+      item.brief   = `${item.symbol}  ${item.terms}`;
+    } else if (currentSection === 'Forward Split') {
+      item.terms   = cells[1] || '';
+      item.action  = cells[cells.length - 1] || '';
+      item.detail  = `Ratio: ${item.terms}${item.action && item.action !== item.terms ? ' · ' + item.action : ''}`;
+      item.brief   = `${item.symbol}  ${item.terms}`;
     } else if (currentSection === 'Listing') {
-      item.exchange = cells[1] || '';
-      item.name     = cells.slice(2).join(' ');
-      item.detail   = `${item.exchange}${item.name ? ' · ' + item.name : ''}`;
+      // Column order varies: sometimes [Symbol, Exchange, Name], sometimes [Symbol, Name, Exchange]
+      const c1 = cells[1] || '';
+      const c2 = cells.slice(2).join(' ');
+      const isExchangeText = s => /\b(exchange|nasdaq|nyse|arca|cboe|bzx|amex|otcbb|otc)\b/i.test(s);
+      if (isExchangeText(c1) && !isExchangeText(c2)) {
+        item.exchange = c1; item.name = c2;
+      } else if (!isExchangeText(c1) && isExchangeText(c2)) {
+        item.name = c1; item.exchange = c2;
+      } else {
+        // Default to first-is-exchange (original email format)
+        item.exchange = c1; item.name = c2;
+      }
+      item.detail = `${item.exchange}${item.name ? ' · ' + item.name : ''}`;
+      item.brief  = `${item.symbol} – listed on ${item.exchange}`;
     } else if (currentSection === 'Delisting') {
       item.reason = cells.slice(1).join(' ');
       item.detail = item.reason || '—';
+      item.brief  = `${item.symbol} – ${item.reason}`;
     }
-
     items.push(item);
   }
   return items;
 }
 
-// ─────────────────────────────────────────────────────────────
-// MATCH + RENDER
-// ─────────────────────────────────────────────────────────────
 const emailInput  = document.getElementById('emailInput');
 const emailDot    = document.getElementById('emailDot');
 const emailStatus = document.getElementById('emailStatus');
 const resultsEl   = document.getElementById('results');
-const copyBtn     = document.getElementById('copyBtn');
 
 function fmtNum(n) {
   const x = parseFloat(n);
   if (isNaN(x)) return n;
   return x.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
-
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function matchSymbol(sym) {
-  // Exact match first
   const s = sym.toUpperCase();
   if (positionsBySymbol.has(s)) return positionsBySymbol.get(s);
-  // Try without dashes (DHY-R-W → DHYRW)
   const stripped = s.replace(/[-\.]/g, '');
   for (const [key, val] of positionsBySymbol) {
     if (key.replace(/[-\.]/g, '') === stripped) return val;
@@ -876,34 +809,132 @@ function matchSymbol(sym) {
   return [];
 }
 
+function buildEmailDraft(matchedByAction, totalMatches) {
+  const senderName = document.getElementById('senderName').value.trim() || 'Jay';
+  const senderRole = document.getElementById('senderRole').value.trim() || 'TradeZero Canada';
+  const subject = `RE: ${emailDateTag()} Corporate Actions`;
+
+  // Two categories:
+  // 1. POSITION-DEPENDENT (only show if held): Reverse Split, Forward Split, Delisting
+  // 2. INFORMATIONAL (always show all from email): Symbol Change, Spin Off
+  const POSITION_DEPENDENT = ['Reverse Split', 'Forward Split', 'Delisting'];
+  const INFORMATIONAL      = ['Symbol Change', 'Spin Off'];
+
+  // Build line items per section
+  const sectionLines = {};
+  POSITION_DEPENDENT.forEach(section => {
+    const hits = (matchedByAction[section] || []).filter(x => x.matches.length);
+    sectionLines[section] = hits.map(it => `${section} – ${it.brief}`);
+  });
+  INFORMATIONAL.forEach(section => {
+    const all = matchedByAction[section] || [];
+    sectionLines[section] = all.map(it => `${section} – ${it.brief}`);
+  });
+
+  // Decide whether email has anything to report
+  const hasAnything = Object.values(sectionLines).some(arr => arr.length > 0);
+
+  let body;
+  if (!hasAnything) {
+    body = `Hello Team,\n\nWe do not have any corporate action at TradeZero Canada today.\n\nHave a nice day,\n\n${senderName}\n${senderRole}`;
+  } else {
+    const lines = [];
+    lines.push('Hello Team,');
+    lines.push('');
+    lines.push('We have the following corporate action at TradeZero Canada today.');
+    lines.push('');
+    // Use ACTION_ORDER so output ordering stays consistent
+    ACTION_ORDER.forEach(section => {
+      (sectionLines[section] || []).forEach(line => lines.push(line));
+    });
+    lines.push('');
+    lines.push('Have a nice day,');
+    lines.push('');
+    lines.push(senderName);
+    lines.push(senderRole);
+    body = lines.join('\n');
+  }
+  return { subject, body, sectionLines, hasAnything };
+}
+
+function renderDraftCard(matchedByAction, totalMatches) {
+  const draft = buildEmailDraft(matchedByAction, totalMatches);
+  const { subject, sectionLines, hasAnything } = draft;
+  const senderName = document.getElementById('senderName').value.trim() || 'Jay';
+  const senderRole = document.getElementById('senderRole').value.trim() || 'TradeZero Canada';
+
+  // Count totals for the pill
+  const INFORMATIONAL = ['Symbol Change', 'Spin Off'];
+  let infoCount = 0, positionCount = 0;
+  Object.entries(sectionLines).forEach(([section, lines]) => {
+    if (INFORMATIONAL.includes(section)) infoCount += lines.length;
+    else positionCount += lines.length;
+  });
+
+  let pillText, pillClass;
+  if (!hasAnything) {
+    pillText = 'NO ACTIONS';
+    pillClass = 'clean';
+  } else if (positionCount === 0) {
+    pillText = `${infoCount} FYI`;
+    pillClass = 'hit';
+  } else {
+    const fyi = infoCount > 0 ? `, ${infoCount} FYI` : '';
+    pillText = `${positionCount} HELD${fyi}`;
+    pillClass = positionCount > 0 ? 'severe' : 'hit';
+  }
+
+  let bodyHtml = '';
+  if (hasAnything) {
+    bodyHtml += 'Hello Team,\n\nWe have the following corporate action at TradeZero Canada today.\n\n';
+    ACTION_ORDER.forEach(section => {
+      const lines = sectionLines[section] || [];
+      const meta = ACTION_META[section];
+      const isInfo = INFORMATIONAL.includes(section);
+      lines.forEach(line => {
+        // Find the brief that corresponds to this line (split off "Section – ")
+        const briefPart = line.replace(new RegExp('^' + section.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') + ' [–-] '), '');
+        const severeClass = meta.severe ? 'severe' : (isInfo ? 'info' : '');
+        bodyHtml += `<span class="bullet ${severeClass}">${escapeHtml(section)} – <span class="sym">${escapeHtml(briefPart)}</span></span>\n`;
+      });
+    });
+    bodyHtml += `\nHave a nice day,\n\n${escapeHtml(senderName)}\n${escapeHtml(senderRole)}`;
+  } else {
+    bodyHtml = `Hello Team,\n\nWe do not have any corporate action at TradeZero Canada today.\n\nHave a nice day,\n\n${escapeHtml(senderName)}\n${escapeHtml(senderRole)}`;
+  }
+
+  return `<div class="draft-card">
+    <div class="draft-head">
+      <h3>Reply draft</h3>
+      <span class="pill ${pillClass}">${pillText}</span>
+    </div>
+    <div class="draft-meta">
+      <span class="mk">Subject</span><span class="mv">${escapeHtml(subject)}</span>
+      <span class="mk">To</span><span class="mv">Corp Actions; TradeZero Canada Operations</span>
+    </div>
+    <div class="draft-body">${bodyHtml}</div>
+    <div class="draft-actions">
+      <button class="btn primary" id="copyEmailBtn">Copy email</button>
+      <button class="btn" id="mailtoBtn">Open in Mail</button>
+      <button class="btn ghost" id="copySummaryBtn">Copy detailed summary</button>
+    </div>
+  </div>`;
+}
+
 function renderResults(items) {
   if (positions.length === 0) {
-    resultsEl.innerHTML = `
-      <div class="empty-state">
-        <div class="big">Load positions first</div>
-        <div>Upload your Positions.csv in the left panel.</div>
-      </div>`;
-    copyBtn.style.display = 'none';
-    document.getElementById('draftEmailBtn').style.display = 'none';
+    resultsEl.innerHTML = `<div class="empty-state"><div class="big">Load positions first</div><div>Upload your Positions.csv in the left panel.</div></div>`;
     return;
   }
   if (items.length === 0) {
-    resultsEl.innerHTML = `
-      <div class="empty-state">
-        <div class="big">No corporate actions detected</div>
-        <div>Paste the email into the left panel and click Match.</div>
-      </div>`;
-    copyBtn.style.display = 'none';
-    document.getElementById('draftEmailBtn').style.display = 'none';
+    resultsEl.innerHTML = `<div class="empty-state"><div class="big">No corporate actions detected</div><div>Paste the email into the left panel and click Match.</div></div>`;
     return;
   }
 
-  // Bucket items by section and run match
   const buckets = {};
   ACTION_ORDER.forEach(s => buckets[s] = []);
   let totalMatches = 0;
   let totalSymbols = 0;
-
   items.forEach(it => {
     if (!buckets[it.section]) buckets[it.section] = [];
     const matches = matchSymbol(it.symbol);
@@ -912,26 +943,23 @@ function renderResults(items) {
     totalSymbols++;
   });
 
-  // Summary strip
   let html = `<div class="summary-strip">
     <div class="summary-cell"><div class="k">Actions in email</div><div class="v">${totalSymbols}</div></div>
-    <div class="summary-cell ${totalMatches > 0 ? 'hit' : 'clean'}">
+    <div class="summary-cell ${totalMatches > 0 ? 'severe' : 'clean'}">
       <div class="k">Positions affected</div>
       <div class="v">${totalMatches}</div>
     </div>`;
-  // Per-section counts in remaining 3 cells
   const sectionCounts = ACTION_ORDER.map(s => ({ s, c: (buckets[s]||[]).filter(x => x.matches.length).length, t: (buckets[s]||[]).length }))
     .filter(x => x.t > 0).slice(0, 3);
   while (sectionCounts.length < 3) sectionCounts.push({ s: '—', c: 0, t: 0 });
   sectionCounts.forEach(sc => {
     html += `<div class="summary-cell ${sc.c > 0 ? 'hit' : ''}">
-      <div class="k">${sc.s}</div>
+      <div class="k">${escapeHtml(sc.s)}</div>
       <div class="v">${sc.t > 0 ? sc.c + '/' + sc.t : '—'}</div>
     </div>`;
   });
   html += `</div>`;
 
-  // Per-action blocks
   ACTION_ORDER.forEach(section => {
     const bucket = buckets[section] || [];
     if (bucket.length === 0) return;
@@ -943,7 +971,7 @@ function renderResults(items) {
 
     html += `<div class="action-block ${blockClass}">
       <div class="action-head">
-        <h3><span class="tag ${meta.tagClass}"></span>${section} · ${bucket.length}</h3>
+        <h3><span class="tag ${meta.tagClass}"></span>${escapeHtml(section)} · ${bucket.length}</h3>
         <span class="pill ${pillClass}">${pillText}</span>
       </div>
       <div class="ca-rows">`;
@@ -952,8 +980,8 @@ function renderResults(items) {
       const hasMatch = it.matches.length > 0;
       const symClass = hasMatch ? (meta.severe ? 'matched severe' : 'matched') : '';
       html += `<div class="ca-row ${hasMatch ? '' : 'clean'}">
-        <div class="sym ${symClass}">${it.symbol}</div>
-        <div class="detail">${it.detail || ''}</div>
+        <div class="sym ${symClass}">${escapeHtml(it.symbol)}</div>
+        <div class="detail">${escapeHtml(it.detail || '')}</div>
         <div class="status">`;
       if (hasMatch) {
         html += `<span class="pill ${meta.severe ? 'severe' : 'hit'}">${it.matches.length} position${it.matches.length>1?'s':''}</span>`;
@@ -972,43 +1000,46 @@ function renderResults(items) {
         it.matches.forEach(p => {
           const sideClass = (p.Side || '').toLowerCase() === 'long' ? 'side-long' : 'side-short';
           html += `<tr>
-            <td>${p.Account || ''}</td>
-            <td>${p.AccountType || ''}</td>
-            <td class="${sideClass}">${p.Side || ''}</td>
-            <td class="num">${fmtNum(p.Shares)}</td>
-            <td class="num">${fmtNum(p.AvgCost)}</td>
-            <td class="num">${fmtNum(p.Exposure)}</td>
-            <td class="num ${parseFloat(p.Unrealized) < 0 ? 'side-short' : 'side-long'}">${fmtNum(p.Unrealized)}</td>
+            <td>${escapeHtml(p.Account || '')}</td>
+            <td>${escapeHtml(p.AccountType || '')}</td>
+            <td class="${sideClass}">${escapeHtml(p.Side || '')}</td>
+            <td class="num">${escapeHtml(fmtNum(p.Shares))}</td>
+            <td class="num">${escapeHtml(fmtNum(p.AvgCost))}</td>
+            <td class="num">${escapeHtml(fmtNum(p.Exposure))}</td>
+            <td class="num ${parseFloat(p.Unrealized) < 0 ? 'side-short' : 'side-long'}">${escapeHtml(fmtNum(p.Unrealized))}</td>
           </tr>`;
         });
         html += `</tbody></table>`;
       }
       html += `</div>`;
     });
-
     html += `</div></div>`;
   });
 
   if (totalMatches === 0) {
-    html += `<div class="footnote" style="border-left-color: var(--green);">
-      <strong style="color: var(--green);">✓ No action needed.</strong> None of today's ${totalSymbols} corporate action symbols match open positions. Safe to reply "No positions affected."
+    html += `<div class="footnote">
+      <strong style="color: var(--accent);">✓ No action needed.</strong> None of today's ${totalSymbols} corporate action symbols match open positions. The draft below is ready to send.
     </div>`;
   } else {
-    html += `<div class="footnote" style="border-left-color: var(--red);">
+    html += `<div class="footnote severe">
       <strong style="color: var(--red);">⚠ Review required.</strong> ${totalMatches} symbol${totalMatches>1?'s have':' has'} open positions. Check reverse splits and delistings first — orders will be cancelled on effective date.
     </div>`;
   }
 
+  html += renderDraftCard(buckets, totalMatches);
   resultsEl.innerHTML = html;
-  copyBtn.style.display = 'inline-block';
-  document.getElementById('draftEmailBtn').style.display = 'inline-block';
-  lastBuckets = buckets;
-  lastTotalMatches = totalMatches;
-  lastTotalSymbols = totalSymbols;
 
-  // Build clipboard summary
-  copyBtn.onclick = () => {
-    let lines = [`Corporate Actions Review — ${document.getElementById('todayDate').textContent}`];
+  const { subject, body } = buildEmailDraft(buckets, totalMatches);
+
+  document.getElementById('copyEmailBtn').onclick = () => {
+    navigator.clipboard.writeText(body).then(() => showToast('Email body copied'));
+  };
+  document.getElementById('mailtoBtn').onclick = () => {
+    const url = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = url;
+  };
+  document.getElementById('copySummaryBtn').onclick = () => {
+    const lines = [`Corporate Actions Review — ${document.getElementById('todayDate').textContent}`];
     lines.push(`${totalMatches} of ${totalSymbols} symbols have open positions.\n`);
     ACTION_ORDER.forEach(section => {
       const bucket = buckets[section] || [];
@@ -1025,17 +1056,17 @@ function renderResults(items) {
       lines.push('');
     });
     if (totalMatches === 0) lines.push('No action needed. No positions affected.');
-    navigator.clipboard.writeText(lines.join('\n')).then(() => {
-      const t = document.getElementById('toast');
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1800);
-    });
+    navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Detailed summary copied'));
   };
 }
 
-// ─────────────────────────────────────────────────────────────
-// WIRE UP
-// ─────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
 document.getElementById('runBtn').addEventListener('click', () => {
   const items = parseEmail(emailInput.value);
   if (items.length > 0) {
@@ -1047,123 +1078,17 @@ document.getElementById('runBtn').addEventListener('click', () => {
   }
   renderResults(items);
 });
-
 document.getElementById('clearBtn').addEventListener('click', () => {
   emailInput.value = '';
   emailDot.classList.remove('on');
   emailStatus.textContent = 'No email parsed';
   renderResults([]);
 });
-
-// Keyboard: Cmd/Ctrl+Enter to run
 emailInput.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
     document.getElementById('runBtn').click();
   }
 });
-
-// ─────────────────────────────────────────────────────────────
-// DRAFT EMAIL
-// ─────────────────────────────────────────────────────────────
-let lastBuckets = null;
-let lastTotalMatches = 0;
-let lastTotalSymbols = 0;
-
-function buildEmailDraft(buckets, totalMatches, totalSymbols, senderName) {
-  const name = senderName || 'Jay';
-  const today = document.getElementById('todayDate').textContent;
-
-  const lines = [];
-  lines.push('Hello Team,');
-  lines.push('');
-
-  if (totalMatches === 0) {
-    lines.push(`We have reviewed today's corporate actions at TradeZero Canada.`);
-    lines.push(`None of the ${totalSymbols} symbol(s) in today's email match open positions. No action required.`);
-  } else {
-    lines.push(`We have the following corporate action${totalMatches > 1 ? 's' : ''} at TradeZero Canada today.`);
-    lines.push('');
-
-    const ACTION_ORDER_LOCAL = ['Reverse Split', 'Delisting', 'Symbol Change', 'Spin Off', 'Listing'];
-    ACTION_ORDER_LOCAL.forEach(section => {
-      const bucket = buckets[section] || [];
-      const hits = bucket.filter(x => x.matches.length > 0);
-      if (hits.length === 0) return;
-      hits.forEach(it => {
-        let line = `${section} – ${it.symbol}`;
-        if (it.detail) {
-          // Clean up detail for email: "Ratio: 1 for 5 · Approved" → "1 for 5"
-          let detail = it.detail
-            .replace(/^Ratio:\s*/i, '')
-            .replace(/^Terms:\s*/i, '')
-            .replace(/→\s*/g, '→ ')
-            .split('·')[0].trim();
-          if (detail) line += `  ${detail}`;
-        }
-        lines.push(line);
-      });
-    });
-  }
-
-  lines.push('');
-  lines.push('Have a nice day,');
-  lines.push(name);
-
-  const sig = document.getElementById('senderSig').value.trim();
-  if (sig) { lines.push(sig); }
-
-  return lines.join('\n');
-}
-
-function buildSubject(buckets, totalMatches) {
-  const today = document.getElementById('todayDate').textContent;
-  if (totalMatches === 0) return `Corporate Actions – No Positions Affected – ${today}`;
-
-  const ACTION_ORDER_LOCAL = ['Reverse Split', 'Delisting', 'Symbol Change', 'Spin Off', 'Listing'];
-  const parts = [];
-  ACTION_ORDER_LOCAL.forEach(s => {
-    const hits = (buckets[s] || []).filter(x => x.matches.length > 0);
-    if (hits.length) parts.push(`${s} (${hits.map(x => x.symbol).join(', ')})`);
-  });
-  return `CA Alert – ${parts.join(' | ')} – ${today}`;
-}
-
-function openDraftModal() {
-  if (!lastBuckets) return;
-  const senderName = document.getElementById('senderName').value || 'Jay';
-  document.getElementById('emailSubject').value = buildSubject(lastBuckets, lastTotalMatches);
-  document.getElementById('emailBody').value = buildEmailDraft(lastBuckets, lastTotalMatches, lastTotalSymbols, senderName);
-  document.getElementById('emailModal').classList.add('open');
-}
-
-document.getElementById('draftEmailBtn').addEventListener('click', openDraftModal);
-document.getElementById('regenerateBtn').addEventListener('click', () => {
-  const senderName = document.getElementById('senderName').value || 'Jay';
-  document.getElementById('emailSubject').value = buildSubject(lastBuckets, lastTotalMatches);
-  document.getElementById('emailBody').value = buildEmailDraft(lastBuckets, lastTotalMatches, lastTotalSymbols, senderName);
-});
-document.getElementById('modalClose').addEventListener('click', () => {
-  document.getElementById('emailModal').classList.remove('open');
-});
-document.getElementById('modalClose2').addEventListener('click', () => {
-  document.getElementById('emailModal').classList.remove('open');
-});
-document.getElementById('emailModal').addEventListener('click', e => {
-  if (e.target === document.getElementById('emailModal'))
-    document.getElementById('emailModal').classList.remove('open');
-});
-document.getElementById('copyEmailBtn').addEventListener('click', () => {
-  const subj = document.getElementById('emailSubject').value;
-  const body = document.getElementById('emailBody').value;
-  const full = `Subject: ${subj}\n\n${body}`;
-  navigator.clipboard.writeText(full).then(() => {
-    const t = document.getElementById('toast');
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 1800);
-    document.getElementById('emailModal').classList.remove('open');
-  });
-});
-
 </script>
 </body>
 </html>
